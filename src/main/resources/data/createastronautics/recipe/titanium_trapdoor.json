@@ -1,0 +1,20 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "redstone",
+    "pattern": [
+        "TGT",
+        "TTT"
+    ],
+    "key": {
+        "T": {
+            "tag": "c:ingots/titanium"
+        },
+        "G": {
+            "tag": "c:glass_blocks/colorless"
+        }
+    },
+    "result": {
+        "count": 2,
+        "id": "createastronautics:titanium_trapdoor"
+    }
+}

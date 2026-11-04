@@ -7,6 +7,7 @@ import com.createastronautics.fluid.OxygenBucketItem;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DoubleHighBlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.StandingAndWallBlockItem;
@@ -99,6 +100,18 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> OXYGEN_DETECTOR = ITEMS.register("oxygen_detector",
             () -> new BlockItem(ModBlocks.OXYGEN_DETECTOR.get(), new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> TITANIUM_VENT = ITEMS.register("titanium_vent",
+            () -> new BlockItem(ModBlocks.TITANIUM_VENT.get(), new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> SMART_TITANIUM_VENT = ITEMS.register("smart_titanium_vent",
+            () -> new BlockItem(ModBlocks.SMART_TITANIUM_VENT.get(), new Item.Properties()));
+
+    public static final DeferredItem<DoubleHighBlockItem> TITANIUM_DOOR = ITEMS.register("titanium_door",
+            () -> new DoubleHighBlockItem(ModBlocks.TITANIUM_DOOR.get(), new Item.Properties()));
+
+    public static final DeferredItem<BlockItem> TITANIUM_TRAPDOOR = ITEMS.register("titanium_trapdoor",
+            () -> new BlockItem(ModBlocks.TITANIUM_TRAPDOOR.get(), new Item.Properties()));
 
     // Matches vanilla's own torch item registration: attaches to the underside of a block by default,
     // falling back to a wall mount.

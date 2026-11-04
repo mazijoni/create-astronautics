@@ -28,6 +28,10 @@ public class CreateAstronauticsSection {
         addItem(ModItems.OXYGEN_BUCKET.get());
         addItem(ModItems.REDSTONE_REGULATOR.get());
         addItem(ModItems.OXYGEN_DETECTOR.get());
+        addItem(ModItems.TITANIUM_VENT.get());
+        addItem(ModItems.SMART_TITANIUM_VENT.get());
+        addItem(ModItems.TITANIUM_DOOR.get());
+        addItem(ModItems.TITANIUM_TRAPDOOR.get());
         addItem(ModItems.TITANIUM_CASING.get());
         addItem(ModItems.CRYSTALLITE.get());
         addItem(ModItems.CARBON_DUST.get());

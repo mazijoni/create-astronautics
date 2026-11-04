@@ -20,6 +20,10 @@
         "createastronautics:titanium_encased_shaft",
         "createastronautics:titanium_encased_cogwheel",
         "createastronautics:titanium_encased_large_cogwheel",
-        "createastronautics:titanium_encased_fluid_pipe"
+        "createastronautics:titanium_encased_fluid_pipe",
+        "createastronautics:titanium_vent",
+        "createastronautics:smart_titanium_vent",
+        "createastronautics:titanium_door",
+        "createastronautics:titanium_trapdoor"
     ]
 }

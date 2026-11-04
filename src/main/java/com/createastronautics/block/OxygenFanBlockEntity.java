@@ -267,12 +267,21 @@ public class OxygenFanBlockEntity extends EncasedFanBlockEntity {
      * - is the nozzle of a different fan that's running and has oxygen of its own.
      */
     private int contributedCapacity(Level level, BlockPos pos) {
+        return capacityAtNozzle(level, pos, this);
+    }
+
+    /**
+     * @return the capacity of the fan blowing out through {@code pos}, if it's the nozzle of a fan (other than
+     * {@code except}) that's running and has oxygen of its own - 0 otherwise. Also how a Smart Vent finds the
+     * oxygen sources on either side of it (see {@link SmartVentBlockEntity}).
+     */
+    public static int capacityAtNozzle(Level level, BlockPos pos, @Nullable OxygenFanBlockEntity except) {
         if (!(level.getBlockState(pos).getBlock() instanceof NozzleBlock)) {
             return 0;
         }
 
         for (Direction direction : Direction.values()) {
-            if (level.getBlockEntity(pos.relative(direction)) instanceof OxygenFanBlockEntity fan && fan != this
+            if (level.getBlockEntity(pos.relative(direction)) instanceof OxygenFanBlockEntity fan && fan != except
                     && fan.getBlockState().getValue(EncasedFanBlock.FACING) == direction.getOpposite()
                     && fan.getSpeed() != 0.0F && !fan.tank.isEmpty()) {
                 return fan.ownCapacity();

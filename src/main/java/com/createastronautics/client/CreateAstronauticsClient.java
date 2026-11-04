@@ -11,13 +11,18 @@ import com.createastronautics.client.sky.DeepSpaceSpecialEffects;
 import com.createastronautics.client.sky.MoonSpecialEffects;
 import com.createastronautics.client.sky.RealisticOverworldEffects;
 import com.createastronautics.fluid.ModFluidTypes;
+import com.createastronautics.item.ModItems;
 import com.createastronautics.particle.ModParticleTypes;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
+import com.simibubi.create.foundation.item.ItemDescription;
+import com.simibubi.create.foundation.item.TooltipModifier;
+import net.createmod.catnip.lang.FontHelper;
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -101,6 +106,16 @@ public class CreateAstronauticsClient {
             // transparent background renders as solid black instead of see-through, and the opaque "solid"
             // layer's mipmapping also bleeds neighbouring atlas pixels into it at a distance.
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.POINTED_MOONSTONE.get(), ChunkRenderTypeSet.of(RenderType.cutout()));
+            // The gaps between the vents' slats are see-through.
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.TITANIUM_VENT.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.SMART_TITANIUM_VENT.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
+            // The windows are see-through - the door gets the same layer Create gives its own sliding doors
+            // (which is also what their renderer draws the sliding panel in), the trapdoor vanilla's.
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.TITANIUM_DOOR.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.TITANIUM_TRAPDOOR.get(), ChunkRenderTypeSet.of(RenderType.cutout()));
+            // Create's "Hold [Shift] for Summary" item descriptions, read from the *.tooltip.* lang keys.
+            addItemDescription(ModItems.TITANIUM_VENT.get());
+            addItemDescription(ModItems.SMART_TITANIUM_VENT.get());
             // Registers the Flywheel-backed render path for the spinning shaft/propeller - without this,
             // the block silently renders as a bare casing whenever Flywheel visualization is active, since
             // OxygenFanRenderer (the classic BlockEntityRenderer) intentionally defers to this instead.
@@ -132,5 +147,9 @@ public class CreateAstronauticsClient {
         // Same spot in the draw order vanilla's own powder-snow overlay renders in - early, so it sits
         // beneath the hotbar/crosshair/text instead of tinting over them.
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "vacuum_exposure"), VacuumExposureOverlay.INSTANCE);
+    }
+
+    private static void addItemDescription(Item item) {
+        TooltipModifier.REGISTRY.register(item, new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE));
     }
 }

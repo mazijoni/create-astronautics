@@ -9,13 +9,19 @@ import com.createastronautics.item.ModItems;
 import com.createastronautics.magnetic.MagneticBootsNetworkHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -34,6 +40,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDrownEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -42,7 +49,8 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
 /**
  * Handles the "no atmosphere" survival aspects of the Moon and Deep Space: reduced/zero gravity, fall
  * damage scaled to match, and suffocating (same as being underwater, minus the bubble particles that make
- * no sense in a vacuum) unless the player is wearing the complete space suit AND its chestplate still has
+ * no sense in a vacuum - every mob too, bar the undead, see {@link #onLivingBreathe}) unless the player is
+ * wearing the complete space suit AND its chestplate still has
  * oxygen in its tank - the tank drains while both of those conditions hold (see {@link #onPlayerTick}), at
  * a fixed rate of 1 bucket per 5 real-time minutes, independent of the tank's capacity.
  *
@@ -60,6 +68,13 @@ import net.neoforged.neoforge.fluids.SimpleFluidContent;
  */
 @EventBusSubscriber(modid = CreateAstronautics.MODID)
 public class PlayerEnvironmentHandler {
+    /**
+     * What suffocating in a vacuum does instead of vanilla's drowning damage (see {@link #onLivingDrown}) -
+     * same tags as drowning (data/minecraft/tags/damage_type), but its own death message and the plain hurt
+     * sound rather than the underwater gurgle, since there's no water involved.
+     */
+    public static final ResourceKey<DamageType> VACUUM_DAMAGE = ResourceKey.create(Registries.DAMAGE_TYPE, CreateAstronautics.id("vacuum"));
+
     private static final ResourceLocation GRAVITY_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "planetary_gravity");
     private static final ResourceLocation FALL_DAMAGE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "planetary_fall_damage");
 
@@ -235,7 +250,7 @@ public class PlayerEnvironmentHandler {
         } else if (block instanceof AbstractCandleBlock && state.getValue(BlockStateProperties.LIT)) {
             level.setBlock(pos, state.setValue(BlockStateProperties.LIT, false), Block.UPDATE_ALL);
             return true;
-        } else if (block == Blocks.GRASS_BLOCK) {
+        } else if (block == Blocks.GRASS_BLOCK && !touchesOxygen(level, pos)) {
             // Nothing alive survives without air - at any depth, unlike the liquids below, since grass only
             // ever grows where it's open to the sky anyway. No sound: it withers, it doesn't go out.
             level.setBlock(pos, ModBlocks.DEAD_GRASS.get().defaultBlockState(), Block.UPDATE_ALL);
@@ -243,6 +258,20 @@ public class PlayerEnvironmentHandler {
             level.setBlock(pos, Blocks.ICE.defaultBlockState(), Block.UPDATE_ALL);
         } else if (block == Blocks.LAVA && pos.getY() >= VACUUM_EXPOSURE_MIN_Y) {
             level.setBlock(pos, Blocks.OBSIDIAN.defaultBlockState(), Block.UPDATE_ALL);
+        }
+        return false;
+    }
+
+    /**
+     * Whether any face of a solid block is open to a sealed room's air. The sweep's own per-position check
+     * can't tell for a grass block: a fan's room only ever covers the open space in front of its faces,
+     * never the solid block itself, so the floor of a perfectly good room would wither anyway.
+     */
+    private static boolean touchesOxygen(ServerLevel level, BlockPos pos) {
+        for (Direction direction : Direction.values()) {
+            if (OxygenFanRegistry.isOxygenated(level, pos.relative(direction))) {
+                return true;
+            }
         }
         return false;
     }
@@ -258,32 +287,33 @@ public class PlayerEnvironmentHandler {
         }
     }
 
+    /**
+     * Players and every mob suffocate in a vacuum alike - except the undead (skeletons, zombies, the Wither,
+     * phantoms...), which don't breathe in the first place. Anything with its head underwater is left to
+     * vanilla: that's drowning (or a fish breathing), not the vacuum.
+     */
     @SubscribeEvent
     public static void onLivingBreathe(LivingBreatheEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
+        LivingEntity entity = event.getEntity();
+        if (!(entity instanceof Player || entity instanceof Mob) || !breathesInVacuum(entity)) {
             return;
         }
 
         // Creative/spectator players aren't actually in danger, so let their air supply regenerate normally
         // instead of endlessly ticking down.
-        if (player.isCreative() || player.isSpectator()) {
-            return;
-        }
-
-        boolean noAtmosphere = gravityFactorFor(player.level().dimension()) != null;
-        if (!noAtmosphere) {
+        if (entity instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return;
         }
 
         // Breathing a sealed room's air uses up some of the fan's oxygen, on top of what just keeping the
         // room pressurised costs it.
-        OxygenFanBlockEntity supplier = OxygenFanRegistry.findSupplier(player.level(), BlockPos.containing(player.getEyePosition()));
+        OxygenFanBlockEntity supplier = OxygenFanRegistry.findSupplier(entity.level(), BlockPos.containing(entity.getEyePosition()));
         if (supplier != null) {
             supplier.drainOxygen(OxygenFanBlockEntity.BREATHING_DRAIN_MB);
             return;
         }
 
-        if (!(isWearingFullSpaceSuit(player) && hasOxygenRemaining(player))) {
+        if (!(entity instanceof Player player && isWearingFullSpaceSuit(player) && hasOxygenRemaining(player))) {
             event.setCanBreathe(false);
             // There's no air to hold your breath with in a vacuum - skip vanilla's ~15s air-bubble grace
             // countdown and go straight to actively drowning. Only forced while air supply is still above 0
@@ -291,21 +321,48 @@ public class PlayerEnvironmentHandler {
             // handling (CommonHooks#onLivingBreathe) resets air to 0 and deals damage, and every tick after
             // that falls through to the event's normal per-tick consume amount, so the ~1-per-second damage
             // cadence from there on still matches vanilla instead of hitting every single tick.
-            if (player.getAirSupply() > 0) {
-                event.setConsumeAirAmount(player.getAirSupply() + 20);
+            if (entity.getAirSupply() > 0) {
+                event.setConsumeAirAmount(entity.getAirSupply() + 20);
             }
         }
     }
 
+    /** @return whether {@code entity} is somewhere without air, breathing open "air" there, and something that breathes at all. */
+    private static boolean breathesInVacuum(LivingEntity entity) {
+        return gravityFactorFor(entity.level().dimension()) != null
+                && entity.getEyeInFluidType().isAir()
+                && !entity.getType().is(EntityTypeTags.UNDEAD)
+                && !entity.getType().is(EntityTypeTags.SKELETONS);
+    }
+
     @SubscribeEvent
     public static void onLivingDrown(LivingDrownEvent event) {
-        if (!(event.getEntity() instanceof Player player)) {
+        LivingEntity entity = event.getEntity();
+        // Actually underwater (a pool inside a sealed base) is still plain drowning.
+        if (!(entity instanceof Player || entity instanceof Mob) || !breathesInVacuum(entity)) {
             return;
         }
 
-        // No water means no bubbles floating up when suffocating - keep the damage, drop the particles.
-        if (gravityFactorFor(player.level().dimension()) != null) {
-            event.setBubbleCount(0);
+        // No water means no bubbles floating up when suffocating - and it isn't drowning, so the same damage
+        // is dealt as VACUUM_DAMAGE instead of vanilla's (the event only fires once air has run out, and its
+        // cadence stays vanilla's - see onLivingBreathe).
+        event.setBubbleCount(0);
+        float damage = event.getDamageAmount();
+        event.setDamageAmount(0.0F);
+        if (damage > 0.0F && !entity.level().isClientSide) {
+            entity.hurt(new DamageSource(entity.level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(VACUUM_DAMAGE)), damage);
+        }
+    }
+
+    /**
+     * Mobs fall at the local gravity too (see {@code EntityGravityMixin}), but they don't get the players'
+     * fall damage attribute modifier - so their falls are cancelled here instead, the same way: anywhere
+     * gravity is reduced, a fall never hurts.
+     */
+    @SubscribeEvent
+    public static void onLivingFall(LivingFallEvent event) {
+        if (!(event.getEntity() instanceof Player) && gravityFactorFor(event.getEntity().level().dimension()) != null) {
+            event.setDamageMultiplier(0.0F);
         }
     }
 

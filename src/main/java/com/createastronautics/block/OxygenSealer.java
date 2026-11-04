@@ -114,7 +114,7 @@ public class OxygenSealer {
                 if (visited.containsKey(packed)) {
                     continue;
                 }
-                if (isAirOccluded(level, tempPos1, tempPos2, direction)) {
+                if (isBlocked(level, tempPos1, tempPos2, direction)) {
                     continue;
                 }
 
@@ -216,6 +216,11 @@ public class OxygenSealer {
         return 0;
     }
 
+    /** Whether air can't get from {@code from} into its neighbour {@code to} - just {@link #isAirOccluded} unless a subclass knows better. */
+    protected boolean isBlocked(Level level, BlockPos from, BlockPos to, Direction direction) {
+        return isAirOccluded(level, from, to, direction);
+    }
+
     public static boolean isAirOccluded(BlockGetter level, BlockPos from, BlockPos to, Direction direction) {
         return isFaceOccluded(level, from, direction, true) || isFaceOccluded(level, to, direction.getOpposite(), false);
     }
@@ -235,6 +240,9 @@ public class OxygenSealer {
         BlockState state = level.getBlockState(pos);
         if (state.getBlock() instanceof OxygenFanBlock) {
             return true;
+        }
+        if (state.getBlock() instanceof SmartVentBlock) {
+            return !state.getValue(SmartVentBlock.OPEN);
         }
 
         if (source && state.is(ModBlockTags.BLOCKS_AIR)) {

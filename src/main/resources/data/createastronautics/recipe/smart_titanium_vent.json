@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "redstone",
+    "ingredients": [
+        {
+            "item": "createastronautics:titanium_vent"
+        },
+        {
+            "item": "createastronautics:oxygen_detector"
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "createastronautics:smart_titanium_vent"
+    }
+}

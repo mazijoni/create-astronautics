@@ -2,15 +2,19 @@ package com.createastronautics.block;
 
 import com.createastronautics.CreateAstronautics;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
+import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DropExperienceBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -224,6 +228,49 @@ public class ModBlocks {
                     .requiresCorrectToolForDrops()
                     .isRedstoneConductor((state, level, pos) -> false)));
 
+    // A titanium grate air passes straight through, on every face (see tags/block/air_passes_through.json) -
+    // for joining rooms an oxygen fan should fill as one. The slats are see-through, so it doesn't occlude.
+    public static final DeferredBlock<Block> TITANIUM_VENT = BLOCKS.register("titanium_vent",
+            () -> new Block(ventProperties()));
+
+    // A titanium vent with an oxygen detector built in - opens only when the room in front of it can be filled
+    // without starving the one behind it (see SmartVentBlock).
+    public static final DeferredBlock<SmartVentBlock> SMART_TITANIUM_VENT = BLOCKS.register("smart_titanium_vent",
+            () -> new SmartVentBlock(ventProperties()
+                    .isRedstoneConductor((state, level, pos) -> false)));
+
+    // Iron's sounds throughout, but unlike iron a titanium door or trapdoor opens by hand - an airlock you
+    // need a lever for every time is just a chore.
+    public static final BlockSetType TITANIUM_SET = BlockSetType.register(new BlockSetType(CreateAstronautics.MODID + ":titanium",
+            true, true, false, BlockSetType.PressurePlateSensitivity.MOBS, SoundType.METAL,
+            SoundEvents.IRON_DOOR_CLOSE, SoundEvents.IRON_DOOR_OPEN, SoundEvents.IRON_TRAPDOOR_CLOSE, SoundEvents.IRON_TRAPDOOR_OPEN,
+            SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF, SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON,
+            SoundEvents.STONE_BUTTON_CLICK_OFF, SoundEvents.STONE_BUTTON_CLICK_ON));
+
+    // A sliding door built from Create's own class, like its train/andesite/brass doors - so it slides into the
+    // wall beside it rather than swinging, pairs up into a double door, and works on moving contraptions (see
+    // TitaniumSlidingDoor). Create's sliding doors start from iron_door's properties with strength 3/6. Closed,
+    // the panel covers a whole block face, so it seals a room like any other door (see OxygenSealer#isFaceOccluded).
+    public static final DeferredBlock<SlidingDoorBlock> TITANIUM_DOOR = BLOCKS.register("titanium_door",
+            () -> new SlidingDoorBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(3.0F, 6.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.DESTROY), TITANIUM_SET, false));
+
+    // Same properties as vanilla's own iron_trapdoor.
+
+    public static final DeferredBlock<TrapDoorBlock> TITANIUM_TRAPDOOR = BLOCKS.register("titanium_trapdoor",
+            () -> new TrapDoorBlock(TITANIUM_SET, BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .sound(SoundType.METAL)
+                    .strength(5.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .isValidSpawn((state, level, pos, entityType) -> false)));
+
     // Titanium versions of Create's own encased shaft, cogwheels and fluid pipe: right-click a shaft, cogwheel,
     // large cogwheel or fluid pipe with Titanium Casing to encase it (see TitaniumEncasing). Built from Create's
     // own block classes, so they behave exactly like the andesite/brass/copper ones - including dropping only
@@ -239,6 +286,15 @@ public class ModBlocks {
 
     public static final DeferredBlock<EncasedPipeBlock> TITANIUM_ENCASED_FLUID_PIPE = BLOCKS.register("titanium_encased_fluid_pipe",
             () -> new EncasedPipeBlock(encasedProperties(), TITANIUM_CASING::get));
+
+    private static BlockBehaviour.Properties ventProperties() {
+        return BlockBehaviour.Properties.of()
+                .mapColor(MapColor.METAL)
+                .sound(SoundType.COPPER)
+                .strength(3.0F, 6.0F)
+                .requiresCorrectToolForDrops()
+                .noOcclusion();
+    }
 
     // Create's own encased blocks start from andesite's hardness with no occlusion (see its
     // BuilderTransformers#encasedBase) - only the look and sound here are titanium's.

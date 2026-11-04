@@ -1,8 +1,5 @@
 package com.createastronautics.block;
 
-import com.createastronautics.CreateAstronautics;
-import com.simibubi.create.api.behaviour.display.DisplaySource;
-import com.simibubi.create.api.registry.CreateRegistries;
 import com.simibubi.create.content.redstone.displayLink.DisplayLinkContext;
 import com.simibubi.create.content.redstone.displayLink.source.SingleLineDisplaySource;
 import com.simibubi.create.content.redstone.displayLink.target.DisplayTargetStats;
@@ -10,8 +7,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Lets a Create Display Link read an {@link OxygenDetectorBlock}: one line, "Oxygen ✔" or "Oxygen ✘", for
@@ -19,16 +14,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * "Airlock: Oxygen ✔").
  */
 public class OxygenDetectorDisplaySource extends SingleLineDisplaySource {
-    public static final DeferredRegister<DisplaySource> DISPLAY_SOURCES = DeferredRegister.create(CreateRegistries.DISPLAY_SOURCE, CreateAstronautics.MODID);
-
-    public static final DeferredHolder<DisplaySource, OxygenDetectorDisplaySource> OXYGEN_STATUS = DISPLAY_SOURCES.register("oxygen_status",
-            OxygenDetectorDisplaySource::new);
-
-    /** Attaches this source to the detector block - called once blocks exist (common setup). */
-    public static void attach() {
-        DisplaySource.BY_BLOCK.add(ModBlocks.OXYGEN_DETECTOR.get(), OXYGEN_STATUS.get());
-    }
-
     @Override
     protected MutableComponent provideLine(DisplayLinkContext context, DisplayTargetStats stats) {
         BlockState state = context.level().getBlockState(context.getSourcePos());

@@ -18,8 +18,15 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RedstoneRegulatorBlockEntity>> REDSTONE_REGULATOR = BLOCK_ENTITIES.register("redstone_regulator",
             ModBlockEntities::createRedstoneRegulatorType);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmartVentBlockEntity>> SMART_VENT = BLOCK_ENTITIES.register("smart_vent",
+            ModBlockEntities::createSmartVentType);
+
     private static BlockEntityType<RedstoneRegulatorBlockEntity> createRedstoneRegulatorType() {
         return BlockEntityType.Builder.of((pos, state) -> new RedstoneRegulatorBlockEntity(REDSTONE_REGULATOR.get(), pos, state), ModBlocks.REDSTONE_REGULATOR.get()).build(null);
+    }
+
+    private static BlockEntityType<SmartVentBlockEntity> createSmartVentType() {
+        return BlockEntityType.Builder.of((pos, state) -> new SmartVentBlockEntity(SMART_VENT.get(), pos, state), ModBlocks.SMART_TITANIUM_VENT.get()).build(null);
     }
 
     private static BlockEntityType<OxygenFanBlockEntity> createOxygenFanType() {

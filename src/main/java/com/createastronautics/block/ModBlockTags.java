@@ -19,7 +19,7 @@ public final class ModBlockTags {
 
     /** Never lets air out through any face regardless of its real shape - e.g. doors/trapdoors/gates, which are only ever actually built flush against one face at a time. See {@link OxygenSealer#isFaceOccluded}. */
     public static final TagKey<Block> BLOCKS_AIR = create("blocks_air");
-    /** Never seals any face, even where its real collision shape would otherwise read as full - reserved for a future block whose shape lies the other way. */
+    /** Never seals any face, even where its real collision shape would otherwise read as full - e.g. the Titanium Vent, a solid block air goes straight through. */
     public static final TagKey<Block> AIR_PASSES_THROUGH = create("air_passes_through");
 
     /** What a Solid Rocket Booster burns when it's stacked on its intake - see {@link SolidRocketBoosterBlockEntity}. */

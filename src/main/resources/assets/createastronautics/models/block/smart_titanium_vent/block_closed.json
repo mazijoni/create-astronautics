@@ -1,0 +1,9 @@
+{
+    "parent": "createastronautics:block/smart_titanium_vent/block",
+    "textures": {
+        "front": "createastronautics:block/smart_titanium_vent/front_closed",
+        "side": "createastronautics:block/smart_titanium_vent/side_closed",
+        "top": "createastronautics:block/smart_titanium_vent/top_closed",
+        "particle": "createastronautics:block/smart_titanium_vent/side_closed"
+    }
+}

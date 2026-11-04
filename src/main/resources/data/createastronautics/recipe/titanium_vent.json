@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "building",
+    "pattern": [
+        "TTT",
+        "III",
+        "TTT"
+    ],
+    "key": {
+        "T": {
+            "tag": "c:ingots/titanium"
+        },
+        "I": {
+            "tag": "c:plates/iron"
+        }
+    },
+    "result": {
+        "count": 4,
+        "id": "createastronautics:titanium_vent"
+    }
+}
