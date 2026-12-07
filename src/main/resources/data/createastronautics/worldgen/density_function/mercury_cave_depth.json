@@ -1,0 +1,8 @@
+{
+    "type": "minecraft:cache_once",
+    "argument": {
+        "type": "minecraft:mul",
+        "argument1": 16,
+        "argument2": "createastronautics:mercury_terrain"
+    }
+}

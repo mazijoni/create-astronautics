@@ -28,11 +28,13 @@ public class AmbienceSoundHandler {
             return;
         }
 
-        boolean deepSpace = level.dimension() == ModDimensions.DEEP_SPACE;
-        boolean moon = level.dimension() == ModDimensions.MOON;
-        if (!deepSpace && !moon) {
+        if (!ModDimensions.isAirless(level.dimension())) {
             return;
         }
+        boolean deepSpace = level.dimension() == ModDimensions.DEEP_SPACE;
+        // Venus' air is thick enough to carry sound as well as the Overworld's; everywhere else out there it's
+        // too thin to (Mars) or missing altogether.
+        boolean muffled = !deepSpace && level.dimension() != ModDimensions.VENUS;
 
         // The vanilla drowning hurt sound is a watery gurgle that makes no sense in a vacuum - swap it for
         // the plain hurt sound so the player still gets an audible damage cue, just without the bubbling.
@@ -48,7 +50,7 @@ public class AmbienceSoundHandler {
         if (event.getSound().getLocation().equals(SoundEvents.PLAYER_HURT_DROWN.getLocation()) && (player == null || !player.isUnderWater())) {
             try {
                 SoundInstance hurtCue = plainHurtSound(event.getSound());
-                event.setSound(moon ? new MuffledSoundInstance(hurtCue, 0.55F, 0.85F) : hurtCue);
+                event.setSound(muffled ? new MuffledSoundInstance(hurtCue, 0.55F, 0.85F) : hurtCue);
             } catch (Exception e) {
                 LOGGER.warn("Failed to swap drowning sound for a plain hurt sound, silencing it instead", e);
                 event.setSound(null);
@@ -68,7 +70,7 @@ public class AmbienceSoundHandler {
 
         if (deepSpace) {
             event.setSound(null);
-        } else {
+        } else if (muffled) {
             event.setSound(new MuffledSoundInstance(event.getSound(), 0.55F, 0.85F));
         }
     }

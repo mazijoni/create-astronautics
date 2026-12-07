@@ -6,6 +6,7 @@ import com.simibubi.create.content.decoration.slidingDoor.SlidingDoorBlock;
 import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
 import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.valueproviders.UniformInt;
 import net.minecraft.world.level.block.Block;
@@ -27,6 +28,8 @@ public class ModBlocks {
     static {
         BLOCKS.addAlias(CreateAstronautics.id("moon_astrium_ore"), CreateAstronautics.id("moon_crystallite_ore"));
         BLOCKS.addAlias(CreateAstronautics.id("moon_slate_astrium_ore"), CreateAstronautics.id("moon_slate_crystallite_ore"));
+        // Dead Grass was removed - grass in a vacuum now just turns into dirt, and so does any already placed.
+        BLOCKS.addAlias(CreateAstronautics.id("dead_grass"), ResourceLocation.withDefaultNamespace("dirt"));
     }
 
     public static final DeferredBlock<MoonDustBlock> MOON_DUST = BLOCKS.register("moon_dust",
@@ -34,16 +37,6 @@ public class ModBlocks {
                     .mapColor(MapColor.STONE)
                     .sound(SoundType.SAND)
                     .strength(0.5F)));
-
-    // What grass_block turns into out in a vacuum (see PlayerEnvironmentHandler#extinguishIfNeeded). Same
-    // hardness, sound and silk-touch-else-dirt drop as grass_block (see loot_table/blocks/dead_grass.json), and
-    // still soil plants can be put on (it's in #minecraft:dirt) - but a plain block, so it never spreads and
-    // bone meal does nothing to it.
-    public static final DeferredBlock<Block> DEAD_GRASS = BLOCKS.register("dead_grass",
-            () -> new Block(BlockBehaviour.Properties.of()
-                    .mapColor(MapColor.DIRT)
-                    .sound(SoundType.GRASS)
-                    .strength(0.6F)));
 
     public static final DeferredBlock<SolidRocketBoosterBlock> SOLID_ROCKET_BOOSTER = BLOCKS.register("solid_rocket_booster",
             () -> new SolidRocketBoosterBlock(BlockBehaviour.Properties.of()

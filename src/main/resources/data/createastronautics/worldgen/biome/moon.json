@@ -27,7 +27,8 @@
     "spawn_costs": {},
     "carvers": {
         "air": [
-            "createastronautics:moon_tunnel_cave",
+            "createastronautics:planet_cave",
+            "createastronautics:planet_cave_extra_underground",
             "createastronautics:lunar_rille"
         ]
     },
@@ -46,9 +47,13 @@
             "createastronautics:moon_ore_crystallite_small",
             "createastronautics:moon_ore_iron"
         ],
-        ["createastronautics:moonstone_cluster"],
+        [
+            "createastronautics:moonstone_cluster"
+        ],
         [],
         [],
-        ["createastronautics:crater_material"]
+        [
+            "createastronautics:crater_material"
+        ]
     ]
 }

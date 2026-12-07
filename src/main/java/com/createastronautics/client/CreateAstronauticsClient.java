@@ -8,7 +8,8 @@ import com.createastronautics.client.ponder.AstronauticsPonderPlugin;
 import net.createmod.ponder.foundation.PonderIndex;
 import com.createastronautics.client.particle.RocketPlumeParticle;
 import com.createastronautics.client.sky.DeepSpaceSpecialEffects;
-import com.createastronautics.client.sky.MoonSpecialEffects;
+import com.createastronautics.client.sky.PlanetSpecialEffects;
+import com.createastronautics.space.CelestialBody;
 import com.createastronautics.client.sky.RealisticOverworldEffects;
 import com.createastronautics.fluid.ModFluidTypes;
 import com.createastronautics.item.ModItems;
@@ -60,8 +61,11 @@ public class CreateAstronauticsClient {
     }
 
     private void registerDimensionSpecialEffects(RegisterDimensionSpecialEffectsEvent event) {
-        event.register(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "moon"), new MoonSpecialEffects());
+        event.register(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "moon"), new PlanetSpecialEffects(CelestialBody.MOON, PlanetSpecialEffects.Atmosphere.NONE));
         event.register(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "deep_space"), new DeepSpaceSpecialEffects());
+        event.register(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "mercury"), new PlanetSpecialEffects(CelestialBody.MERCURY, PlanetSpecialEffects.Atmosphere.NONE));
+        event.register(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "venus"), new PlanetSpecialEffects(CelestialBody.VENUS, PlanetSpecialEffects.Atmosphere.THICK));
+        event.register(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "mars"), new PlanetSpecialEffects(CelestialBody.MARS, PlanetSpecialEffects.Atmosphere.THIN));
         // Replaces vanilla's own Overworld sky effects (same registry key) to add gradient night-sky shading
         // and a more varied star field - daytime, dawn/dusk, and rain are untouched, see the class javadoc.
         event.register(BuiltinDimensionTypes.OVERWORLD_EFFECTS, new RealisticOverworldEffects());
@@ -144,6 +148,7 @@ public class CreateAstronauticsClient {
 
     private void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "oxygen_timer"), OxygenTimerOverlay.INSTANCE);
+        event.registerAboveAll(ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "navigation"), NavigationOverlay.INSTANCE);
         // Same spot in the draw order vanilla's own powder-snow overlay renders in - early, so it sits
         // beneath the hotbar/crosshair/text instead of tinting over them.
         event.registerAbove(VanillaGuiLayers.CAMERA_OVERLAYS, ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "vacuum_exposure"), VacuumExposureOverlay.INSTANCE);

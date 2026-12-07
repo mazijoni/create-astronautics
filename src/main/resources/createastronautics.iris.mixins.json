@@ -1,0 +1,16 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.createastronautics.client.compat.iris.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "IrisCelestialUniformsMixin",
+    "IrisShadowMatricesMixin",
+    "IrisShaderSourceMixin",
+    "IrisUniformsMixin",
+    "IrisPackFileMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

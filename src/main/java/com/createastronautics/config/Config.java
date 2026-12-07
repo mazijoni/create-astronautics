@@ -16,12 +16,8 @@ public class Config {
             .defineInRange("solidRocketBoosterFuelBlockBurnTicks", 200, 1, 1_000_000);
 
     public static final ModConfigSpec.DoubleValue SPACE_TRANSITION_HEIGHT = BUILDER
-            .comment("Overworld Y level above which a Sable ship (and everyone on it) is moved into Deep Space.")
+            .comment("Overworld Y level above which a Sable ship (and everyone on it), or anyone flying on their own, is moved into Deep Space.")
             .defineInRange("spaceTransitionHeight", 20000.0, 400.0, 1.0e7);
-
-    public static final ModConfigSpec.DoubleValue DEEP_SPACE_EXIT_HEIGHT = BUILDER
-            .comment("Deep Space Y level below which a Sable ship (and everyone on it) falls back into the Overworld.")
-            .defineInRange("deepSpaceExitHeight", 0.0, -1.0e7, 1.0e7);
 
     // Keeps a freshly-arrived ship clear of the boundary it just crossed, so it can't immediately bounce
     // straight back the other way.
@@ -29,9 +25,19 @@ public class Config {
             .comment("How far past the boundary a ship arrives after changing dimension, on either side.")
             .defineInRange("transitionSafeOffset", 1000.0, 16.0, 1.0e6);
 
-    public static final ModConfigSpec.DoubleValue EARTH_RADIUS = BUILDER
-            .comment("Half-size, in blocks, of the Earth seen below you in Deep Space.")
-            .defineInRange("earthRadius", 100000.0, 1000.0, 1.0e8);
+    // Deep Space near the Earth stays weightless unless this is on, so stations parked just off it don't fall
+    // back down - the Earth is still there as a sphere to fly back into.
+    public static final ModConfigSpec.BooleanValue EARTH_GRAVITY = BUILDER
+            .comment("Whether the Earth pulls on ships in Deep Space the way the Moon and planets do. Off, the space around it is weightless and anything left there stays put.")
+            .define("earthGravity", false);
+
+    public static final ModConfigSpec.DoubleValue GRAVITY_WELL_RADII = BUILDER
+            .comment("How far out, in radii from a world's centre, its gravity pulls on ships and people in Deep Space - strongest at its surface and weaker with distance, the real way. 0 turns the pull off.")
+            .defineInRange("gravityWellRadii", 4.0, 0.0, 100.0);
+
+    public static final ModConfigSpec.DoubleValue LOW_ORBIT_ALTITUDE = BUILDER
+            .comment("How high above a world's surface, as a fraction of its radius, counts as low orbit on the navigation display.")
+            .defineInRange("lowOrbitAltitude", 0.5, 0.01, 10.0);
 
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

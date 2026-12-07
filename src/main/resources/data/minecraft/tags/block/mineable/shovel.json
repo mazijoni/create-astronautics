@@ -1,7 +1,6 @@
 {
     "values": [
         "createastronautics:lunar_gravel",
-        "createastronautics:moon_dust",
-        "createastronautics:dead_grass"
+        "createastronautics:moon_dust"
     ]
 }

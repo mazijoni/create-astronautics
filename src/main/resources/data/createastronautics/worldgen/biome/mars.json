@@ -1,0 +1,54 @@
+{
+    "has_precipitation": false,
+    "temperature": -0.5,
+    "downfall": 0.0,
+    "effects": {
+        "fog_color": 12880476,
+        "sky_color": 13672558,
+        "water_color": 4159204,
+        "water_fog_color": 329011,
+        "mood_sound": {
+            "tick_delay": 6000,
+            "block_search_extent": 8,
+            "offset": 2.0,
+            "sound": "minecraft:ambient.cave"
+        }
+    },
+    "spawners": {
+        "monster": [],
+        "creature": [],
+        "ambient": [],
+        "axolotls": [],
+        "underground_water_creature": [],
+        "water_creature": [],
+        "water_ambient": [],
+        "misc": []
+    },
+    "spawn_costs": {},
+    "carvers": {
+        "air": [
+            "createastronautics:planet_cave",
+            "createastronautics:planet_cave_extra_underground",
+            "createastronautics:planet_canyon"
+        ]
+    },
+    "features": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [
+            "minecraft:ore_iron_middle",
+            "minecraft:ore_iron_small",
+            "minecraft:ore_redstone",
+            "minecraft:ore_redstone_lower",
+            "minecraft:ore_copper"
+        ],
+        [],
+        [],
+        [],
+        []
+    ]
+}

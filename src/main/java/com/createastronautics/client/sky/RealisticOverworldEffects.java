@@ -1,7 +1,8 @@
 package com.createastronautics.client.sky;
 
 import com.createastronautics.config.Config;
-import com.mojang.blaze3d.platform.GlStateManager;
+import com.createastronautics.space.CelestialBody;
+import com.createastronautics.space.SkyTime;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.BufferUploader;
@@ -14,27 +15,30 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.DimensionSpecialEffects;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.material.FogType;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 
 /**
- * Replaces the Overworld's flat, uniformly-dark night sky with a gradient dome (darker at the zenith, a bit
- * lighter toward the horizon like real atmospheric scattering) and a varied star field, while leaving every
- * other time of day - dawn, day, dusk, rain - to vanilla untouched. Registered over vanilla's own Overworld
- * effects ({@code minecraft:overworld}) rather than a new dimension, so it applies to the actual Overworld.
+ * The Overworld's sky: a gradient dome (darker at the zenith, a bit lighter toward the horizon like real
+ * atmospheric scattering) with vanilla's own sunrise and sunset glow, and - in place of vanilla's flat sun
+ * and moon squares - the real solar system as seen from the Earth (see {@link SolarSystemRenderer}): a
+ * blazing 3D Sun, the Moon as a turning, tilted block lit on its sunward side, and at night the planets out
+ * among a varied star field, all wheeling overhead as the Earth turns. The Earth's turning follows the
+ * Overworld's own clock, so the Sun stands overhead at noon, sets at dusk and rises at dawn exactly when the
+ * daylight says it should. Registered over vanilla's own Overworld effects ({@code minecraft:overworld})
+ * rather than a new dimension, so it applies to the actual Overworld.
  *
- * Only takes over once {@link ClientLevel#getSkyDarken} is down at its night-time minimum; every other condition
- * that would normally suppress vanilla's sky (fog, lava/powder snow in the camera, blindness/darkness) is
- * checked here too, since returning {@code true} skips vanilla's own checks for those entirely.
+ * Every condition that would normally suppress vanilla's sky (fog, lava/powder snow in the camera,
+ * blindness/darkness) hands it back to vanilla, since returning {@code true} skips vanilla's own checks for
+ * those entirely.
  */
 public class RealisticOverworldEffects extends DimensionSpecialEffects.OverworldEffects {
-    private static final ResourceLocation MOON_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/moon_phases.png");
-    private static final ResourceLocation SUN_LOCATION = ResourceLocation.withDefaultNamespace("textures/environment/sun.png");
     // ClientLevel#getSkyDarken is, despite the name, how bright the sky is: 1 at noon, falling to exactly
     // this at full night. A hair above it so the check isn't at the mercy of float rounding.
     private static final float NIGHT_SKY_BRIGHTNESS = 0.2F;
@@ -60,6 +64,11 @@ public class RealisticOverworldEffects extends DimensionSpecialEffects.Overworld
             {-1900.0, 612.0, 0.018},
     };
 
+    // Rain and snow fall from the clouds - above the highest deck there's none. (Vanilla draws them all round
+    // the camera at any height, which far above the clouds left you in a blizzard of flakes that, against the
+    // dark sky and the Earth below, looked like stars shining through it.)
+    private static final double WEATHER_TOP = CLOUD_BASE_HEIGHT + CLOUD_LAYER_SPACING * CLOUD_LAYERS.length;
+
     private final CloudLayerRenderer clouds = new CloudLayerRenderer(CLOUD_BASE_HEIGHT, CLOUD_LAYER_SPACING, CLOUD_OPACITY, CLOUD_LAYERS);
     private static final float NIGHT_ZENITH_SCALE = 0.35F;
     // The fade to black is squeezed into a shorter band if the transition height is configured very low.
@@ -69,7 +78,7 @@ public class RealisticOverworldEffects extends DimensionSpecialEffects.Overworld
     public boolean renderSky(ClientLevel level, int ticks, float partialTick, Matrix4f frustumMatrix, Camera camera, Matrix4f projectionMatrix, boolean isFoggy, Runnable skyFogSetup) {
         float spaceFade = spaceFade(camera.getPosition().y);
         boolean night = level.getSkyDarken(partialTick) <= NIGHT_THRESHOLD;
-        if (isFoggy || (!night && spaceFade <= 0.0F) || blocksSky(camera)) {
+        if (isFoggy || blocksSky(camera)) {
             return false;
         }
         FogType fluidInCamera = camera.getFluidInCamera();
@@ -89,14 +98,22 @@ public class RealisticOverworldEffects extends DimensionSpecialEffects.Overworld
         renderGradientDome(poseStack, skyColor, night ? NIGHT_ZENITH_SCALE : Mth.lerp(spaceFade, 1.0F, NIGHT_ZENITH_SCALE));
 
         RenderSystem.enableBlend();
-        if (!night) {
-            // Vanilla's own sun is skipped along with the rest of its sky whenever this returns true.
-            renderSun(level, partialTick, poseStack);
-        }
-        renderMoon(level, partialTick, poseStack);
+        renderSunriseGlow(level, partialTick, poseStack, spaceFade);
 
-        float starIntensity = level.getStarBrightness(partialTick) * (1.0F - level.getRainLevel(partialTick));
-        RealisticStarField.render(poseStack, projectionMatrix, skyFogSetup, Math.max(starIntensity, spaceFade));
+        // The rest is out in space, and turns overhead with the Earth.
+        SkyTime time = SkyTime.of(level, partialTick);
+        float clearSky = 1.0F - level.getRainLevel(partialTick) * (1.0F - spaceFade);
+        float starIntensity = Math.max(level.getStarBrightness(partialTick) * clearSky, spaceFade);
+        poseStack.pushPose();
+        Quaternionf starFrame = new Quaternionf(CelestialBody.EARTH.skyFrame(0.0, 0.0, time)).conjugate();
+        poseStack.mulPose(starFrame);
+        RealisticStarField.render(poseStack, projectionMatrix, skyFogSetup, starIntensity,
+                SpaceFadeFogHandler.starCover(camera, partialTick, starFrame));
+        // The Moon is bright enough to see by day, as it really is; the planets only come out with the stars.
+        SolarSystemRenderer.render(poseStack, CelestialBody.EARTH.departureFor(Vec3.ZERO, 0.0, time), CelestialBody.EARTH, time,
+                clearSky, body -> body == CelestialBody.MOON ? clearSky : starIntensity);
+        poseStack.popPose();
+        RenderSystem.enableBlend();
 
         renderDarkPlaneBelowHorizon(level, camera, poseStack, projectionMatrix);
 
@@ -104,6 +121,11 @@ public class RealisticOverworldEffects extends DimensionSpecialEffects.Overworld
         RenderSystem.disableBlend();
         RenderSystem.depthMask(true);
         return true;
+    }
+
+    @Override
+    public boolean renderSnowAndRain(ClientLevel level, int ticks, float partialTick, LightTexture lightTexture, double camX, double camY, double camZ) {
+        return camY > WEATHER_TOP;
     }
 
     private static boolean blocksSky(Camera camera) {
@@ -121,28 +143,32 @@ public class RealisticOverworldEffects extends DimensionSpecialEffects.Overworld
         return (float) Mth.clamp((cameraY - (top - range)) / range, 0.0, 1.0);
     }
 
-    private static void renderSun(ClientLevel level, float partialTick, PoseStack poseStack) {
+    /**
+     * Vanilla's own glow round the sun at dawn and dusk, exactly as vanilla draws it - it goes with the time
+     * of day, as the Sun itself does - fading out with the rest of the air on the way up to space.
+     */
+    private static void renderSunriseGlow(ClientLevel level, float partialTick, PoseStack poseStack, float spaceFade) {
+        float[] glow = level.effects().getSunriseColor(level.getTimeOfDay(partialTick), partialTick);
+        if (glow == null || spaceFade >= 1.0F) {
+            return;
+        }
+        float alpha = glow[3] * (1.0F - spaceFade);
+        RenderSystem.setShader(GameRenderer::getPositionColorShader);
+        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
         poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(level.getTimeOfDay(partialTick) * 360.0F));
+        poseStack.mulPose(Axis.XP.rotationDegrees(90.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(Mth.sin(level.getSunAngle(partialTick)) < 0.0F ? 180.0F : 0.0F));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F));
         Matrix4f pose = poseStack.last().pose();
-
-        // Additive, same as vanilla's sun - its texture is a bright square on black rather than cut out.
-        RenderSystem.blendFuncSeparate(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE,
-                GlStateManager.SourceFactor.ONE, GlStateManager.DestFactor.ZERO);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, SUN_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F - level.getRainLevel(partialTick));
-
-        float size = 30.0F;
-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        builder.addVertex(pose, -size, 100.0F, -size).setUv(0.0F, 0.0F);
-        builder.addVertex(pose, size, 100.0F, -size).setUv(1.0F, 0.0F);
-        builder.addVertex(pose, size, 100.0F, size).setUv(1.0F, 1.0F);
-        builder.addVertex(pose, -size, 100.0F, size).setUv(0.0F, 1.0F);
-        BufferUploader.drawWithShader(builder.build());
-
-        RenderSystem.defaultBlendFunc();
+        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.TRIANGLE_FAN, DefaultVertexFormat.POSITION_COLOR);
+        builder.addVertex(pose, 0.0F, 100.0F, 0.0F).setColor(glow[0], glow[1], glow[2], alpha);
+        for (int i = 0; i <= 16; i++) {
+            float angle = i * Mth.TWO_PI / 16.0F;
+            float sin = Mth.sin(angle);
+            float cos = Mth.cos(angle);
+            builder.addVertex(pose, sin * 120.0F, cos * 120.0F, -cos * 40.0F * glow[3]).setColor(glow[0], glow[1], glow[2], 0.0F);
+        }
+        BufferUploader.drawWithShader(builder.buildOrThrow());
         poseStack.popPose();
     }
 
@@ -198,35 +224,6 @@ public class RealisticOverworldEffects extends DimensionSpecialEffects.Overworld
         float horizontal = DOME_RADIUS * Mth.cos(elevation * Mth.DEG_TO_RAD);
         builder.addVertex(pose, horizontal * Mth.cos(angle), DOME_RADIUS * Mth.sin(elevation * Mth.DEG_TO_RAD), horizontal * Mth.sin(angle))
                 .setColor((float) color.x, (float) color.y, (float) color.z, 1.0F);
-    }
-
-    private static void renderMoon(ClientLevel level, float partialTick, PoseStack poseStack) {
-        poseStack.pushPose();
-        poseStack.mulPose(Axis.YP.rotationDegrees(-90.0F));
-        poseStack.mulPose(Axis.XP.rotationDegrees(level.getTimeOfDay(partialTick) * 360.0F));
-        Matrix4f pose = poseStack.last().pose();
-
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderTexture(0, MOON_LOCATION);
-        RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-
-        int phase = level.getMoonPhase();
-        int column = phase % 4;
-        int row = phase / 4 % 2;
-        float u0 = column / 4.0F;
-        float v0 = row / 2.0F;
-        float u1 = (column + 1) / 4.0F;
-        float v1 = (row + 1) / 2.0F;
-
-        float size = 20.0F;
-        BufferBuilder builder = Tesselator.getInstance().begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_TEX);
-        builder.addVertex(pose, -size, -100.0F, size).setUv(u1, v1);
-        builder.addVertex(pose, size, -100.0F, size).setUv(u0, v1);
-        builder.addVertex(pose, size, -100.0F, -size).setUv(u0, v0);
-        builder.addVertex(pose, -size, -100.0F, -size).setUv(u1, v0);
-        BufferUploader.drawWithShader(builder.build());
-
-        poseStack.popPose();
     }
 
     /** Replaces vanilla's single cloud deck with {@link CloudLayerRenderer}'s three. */

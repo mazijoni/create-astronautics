@@ -79,13 +79,14 @@ public class PlayerEnvironmentHandler {
     private static final ResourceLocation FALL_DAMAGE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath(CreateAstronautics.MODID, "planetary_fall_damage");
 
     // Fraction subtracted from normal gravity: -1.0 = weightless, -5.0/6.0 = 1/6 gravity, like the real Moon.
+    // Every other world's comes from its real surface gravity (ModDimensions#gravityScale).
     private static final double DEEP_SPACE_GRAVITY_FACTOR = -1.0;
-    private static final double MOON_GRAVITY_FACTOR = -5.0 / 6.0;
 
-    // Fall damage is cancelled outright anywhere gravity is reduced, rather than merely scaled down to
-    // match the gravity factor - a fall that's only survivable because gravity is 1/6 normal still shouldn't
-    // hurt at 1/6 normal damage.
+    // Fall damage is cancelled outright where gravity is well below normal, rather than merely scaled down
+    // to match the gravity factor - a fall that's only survivable because gravity is 1/6 normal still
+    // shouldn't hurt at 1/6 normal damage. Venus, at 9/10 of the Earth's, is close enough that falls hurt.
     private static final double FALL_DAMAGE_CANCEL_FACTOR = -1.0;
+    private static final double FALL_DAMAGE_CANCEL_BELOW_FACTOR = -0.5;
 
     // How close to a floor/ship deck counts as "standing on it" for restoring normal gravity in Deep Space -
     // tighter than the magnetic boots' own reach, since this is passive ambient gravity, not an active pull.
@@ -119,7 +120,7 @@ public class PlayerEnvironmentHandler {
 
         applyOrClear(player.getAttribute(Attributes.GRAVITY), GRAVITY_MODIFIER_ID, factor);
         applyOrClear(player.getAttribute(Attributes.FALL_DAMAGE_MULTIPLIER), FALL_DAMAGE_MODIFIER_ID,
-                factor == null ? null : FALL_DAMAGE_CANCEL_FACTOR);
+                factor == null || factor > FALL_DAMAGE_CANCEL_BELOW_FACTOR ? null : FALL_DAMAGE_CANCEL_FACTOR);
 
         boolean noAtmosphere = gravityFactorFor(player.level().dimension()) != null;
         boolean oxygenated = noAtmosphere && OxygenFanRegistry.isOxygenated(player.level(), player.blockPosition());
@@ -189,7 +190,7 @@ public class PlayerEnvironmentHandler {
      * torches are snuffed out (torches leave behind {@link ModBlocks#BURNT_TORCH}/{@code BURNT_WALL_TORCH}
      * rather than just vanishing), regular campfires and candles are blown out (just flipped unlit, same as
      * vanilla's own "put out with water/shovel" behaviour - the block stays, only the flame/light/particles
-     * stop), grass dies off into {@link ModBlocks#DEAD_GRASS}, and standing water/lava flash-freezes/cools
+     * stop), grass dies back to bare dirt, and standing water/lava flash-freezes/cools
      * since there's nothing to hold it as a liquid. Soul torches and soul campfires are left alone, on the
      * theory that soul fire doesn't need ambient air the way a normal flame does.
      */
@@ -253,7 +254,7 @@ public class PlayerEnvironmentHandler {
         } else if (block == Blocks.GRASS_BLOCK && !touchesOxygen(level, pos)) {
             // Nothing alive survives without air - at any depth, unlike the liquids below, since grass only
             // ever grows where it's open to the sky anyway. No sound: it withers, it doesn't go out.
-            level.setBlock(pos, ModBlocks.DEAD_GRASS.get().defaultBlockState(), Block.UPDATE_ALL);
+            level.setBlock(pos, Blocks.DIRT.defaultBlockState(), Block.UPDATE_ALL);
         } else if (block == Blocks.WATER && pos.getY() >= VACUUM_EXPOSURE_MIN_Y) {
             level.setBlock(pos, Blocks.ICE.defaultBlockState(), Block.UPDATE_ALL);
         } else if (block == Blocks.LAVA && pos.getY() >= VACUUM_EXPOSURE_MIN_Y) {
@@ -406,11 +407,12 @@ public class PlayerEnvironmentHandler {
         return gravityFactorFor(level.dimension()) == null || OxygenFanRegistry.isOxygenated(level, pos);
     }
 
+    /** Null anywhere there's air to breathe - the gravity factor doubles as the "no atmosphere" check. */
     private static Double gravityFactorFor(ResourceKey<Level> dimension) {
         if (dimension == ModDimensions.DEEP_SPACE) {
             return DEEP_SPACE_GRAVITY_FACTOR;
-        } else if (dimension == ModDimensions.MOON) {
-            return MOON_GRAVITY_FACTOR;
+        } else if (ModDimensions.isAirless(dimension)) {
+            return ModDimensions.gravityScale(dimension) - 1.0;
         }
         return null;
     }

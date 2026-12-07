@@ -7,10 +7,13 @@
     "LevelPlotAccessor",
     "ServerLevelPlotAccessor",
     "gravity.EntityGravityMixin",
+    "time.LevelTimeMixin",
+    "time.TimeCommandMixin",
     "tab.CreativeModeTabMixin"
   ],
   "client": [
     "MinecraftMixin",
+    "biome.ClientLevelBiomeMixin",
     "gravity.ParticleGravityMixin",
     "gravity.ParticleGravityMixin$BubblePopParticleMixin",
     "gravity.ParticleGravityMixin$CampfireSmokeParticleMixin",

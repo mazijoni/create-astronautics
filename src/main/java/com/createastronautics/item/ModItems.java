@@ -4,6 +4,7 @@ import com.createastronautics.CreateAstronautics;
 import com.createastronautics.block.ModBlocks;
 import com.createastronautics.fluid.ModFluids;
 import com.createastronautics.fluid.OxygenBucketItem;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.BlockItem;
@@ -23,13 +24,11 @@ public class ModItems {
         ITEMS.addAlias(CreateAstronautics.id("moon_astrium_ore"), CreateAstronautics.id("moon_crystallite_ore"));
         ITEMS.addAlias(CreateAstronautics.id("moon_slate_astrium_ore"), CreateAstronautics.id("moon_slate_crystallite_ore"));
         ITEMS.addAlias(CreateAstronautics.id("astrium"), CreateAstronautics.id("crystallite"));
+        ITEMS.addAlias(CreateAstronautics.id("dead_grass"), ResourceLocation.withDefaultNamespace("dirt"));
     }
 
     public static final DeferredItem<BlockItem> MOON_DUST = ITEMS.register("moon_dust",
             () -> new BlockItem(ModBlocks.MOON_DUST.get(), new Item.Properties()));
-
-    public static final DeferredItem<BlockItem> DEAD_GRASS = ITEMS.register("dead_grass",
-            () -> new BlockItem(ModBlocks.DEAD_GRASS.get(), new Item.Properties()));
 
     public static final DeferredItem<BlockItem> SOLID_ROCKET_BOOSTER =ITEMS.register("solid_rocket_booster",
             () -> new BlockItem(ModBlocks.SOLID_ROCKET_BOOSTER.get(), new Item.Properties()));

@@ -44,7 +44,7 @@ public class VacuumExposureOverlay implements LayeredDraw.Layer {
             return;
         }
 
-        boolean noAtmosphere = player.level().dimension() == ModDimensions.MOON || player.level().dimension() == ModDimensions.DEEP_SPACE;
+        boolean noAtmosphere = ModDimensions.isAirless(player.level().dimension());
         int airSupply = player.getAirSupply();
         if (!noAtmosphere || airSupply >= player.getMaxAirSupply() || PlayerEnvironmentHandler.isWearingFullSpaceSuit(player)) {
             return;

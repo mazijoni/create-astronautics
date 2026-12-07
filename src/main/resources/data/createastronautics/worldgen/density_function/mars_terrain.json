@@ -1,0 +1,43 @@
+{
+    "type": "minecraft:add",
+    "argument1": {
+        "type": "minecraft:add",
+        "argument1": {
+            "type": "minecraft:add",
+            "argument1": {
+                "type": "minecraft:y_clamped_gradient",
+                "from_y": -64,
+                "to_y": 192,
+                "from_value": 1.0,
+                "to_value": -1.0
+            },
+            "argument2": {
+                "type": "minecraft:mul",
+                "argument1": {
+                    "type": "minecraft:noise",
+                    "noise": "createastronautics:mars_hills",
+                    "xz_scale": 0.05,
+                    "y_scale": 0.0
+                },
+                "argument2": 0.32
+            }
+        },
+        "argument2": {
+            "type": "minecraft:mul",
+            "argument1": {
+                "type": "minecraft:noise",
+                "noise": "createastronautics:mars_detail",
+                "xz_scale": 0.35,
+                "y_scale": 0.0
+            },
+            "argument2": 0.03
+        }
+    },
+    "argument2": {
+        "type": "minecraft:mul",
+        "argument1": {
+            "type": "createastronautics:crater_field"
+        },
+        "argument2": 0.003
+    }
+}

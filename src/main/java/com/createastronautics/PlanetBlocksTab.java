@@ -54,7 +54,6 @@ public final class PlanetBlocksTab {
     public enum Planet {
         MOON("moon", () -> List.of(
                 ModItems.MOON_DUST.get(),
-                ModItems.DEAD_GRASS.get(),
                 ModItems.LUNAR_GRAVEL.get(),
                 ModItems.LUNAR_STONE.get(),
                 ModItems.LUNAR_COBBLESTONE.get(),

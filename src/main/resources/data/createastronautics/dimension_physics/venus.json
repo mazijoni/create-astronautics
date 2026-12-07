@@ -1,0 +1,15 @@
+{
+    "dimension": "astronautics:venus",
+    "base_gravity": [
+        0.0,
+        -9.944,
+        0.0
+    ],
+    "base_pressure": 2.0,
+    "universal_drag": 0.0,
+    "magnetic_north": [
+        0.0,
+        0.0,
+        0.0
+    ]
+}

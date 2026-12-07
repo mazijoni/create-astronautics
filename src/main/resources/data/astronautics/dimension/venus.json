@@ -1,0 +1,11 @@
+{
+    "type": "createastronautics:venus_type",
+    "generator": {
+        "type": "minecraft:noise",
+        "settings": "createastronautics:venus",
+        "biome_source": {
+            "type": "minecraft:fixed",
+            "biome": "createastronautics:venus"
+        }
+    }
+}

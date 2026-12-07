@@ -15,7 +15,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 /**
- * Turns scattered pockets of the caves/rilles carved by {@code createastronautics:moon_tunnel_cave}/
+ * Turns scattered pockets of the caves/rilles carved by {@code createastronautics:planet_cave}/
  * {@code createastronautics:lunar_rille} into moonstone grottoes, the same two-layer way vanilla dripstone
  * caves work: a crust of {@link ModBlocks#MOONSTONE_BLOCK} first grows over bare rock next to cave air, and
  * {@link PointedMoonstoneBlock} spikes only ever grow from that crust, never straight off plain stone -

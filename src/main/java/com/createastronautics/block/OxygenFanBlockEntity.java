@@ -250,7 +250,7 @@ public class OxygenFanBlockEntity extends EncasedFanBlockEntity {
     }
 
     private boolean isInVacuum() {
-        return level.dimension() == ModDimensions.MOON || level.dimension() == ModDimensions.DEEP_SPACE;
+        return ModDimensions.isAirless(level.dimension());
     }
 
     private boolean hasNozzle() {

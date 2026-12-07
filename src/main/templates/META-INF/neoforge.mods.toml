@@ -8,6 +8,10 @@ license="${mod_license}"
 [[mixins]]
 config="createastronautics.mixins.json"
 
+# Optional: lights shaders (Iris) from the mod's own Sun and Moon. Only applies when Iris is installed.
+[[mixins]]
+config="createastronautics.iris.mixins.json"
+
 [[mods]] #mandatory
 modId="${mod_id}" #mandatory
 version="${mod_version}" #mandatory
