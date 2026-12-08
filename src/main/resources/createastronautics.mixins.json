@@ -6,10 +6,12 @@
   "mixins": [
     "LevelPlotAccessor",
     "ServerLevelPlotAccessor",
+    "DeepSpaceVoidMixin",
     "gravity.EntityGravityMixin",
     "time.LevelTimeMixin",
     "time.TimeCommandMixin",
-    "tab.CreativeModeTabMixin"
+    "tab.CreativeModeTabMixin",
+    "logistics.LogisticallyLinkedBehaviourMixin"
   ],
   "client": [
     "MinecraftMixin",

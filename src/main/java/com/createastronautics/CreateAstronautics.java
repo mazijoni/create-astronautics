@@ -78,5 +78,9 @@ public class CreateAstronautics {
                 ModItems.BRASS_SPACE_SUIT_CHESTPLATE.get());
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ModBlockEntities.OXYGEN_FAN.get(),
                 (blockEntity, side) -> blockEntity.getFluidHandler(side));
+        // Same as Create's own packager: funnels can pull finished packages out, or push packages in to be
+        // unpacked into the vault behind it.
+        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ModBlockEntities.DOCKING_PACKAGER.get(),
+                (blockEntity, side) -> blockEntity.inventory);
     }
 }

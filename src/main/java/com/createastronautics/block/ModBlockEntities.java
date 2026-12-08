@@ -21,6 +21,13 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SmartVentBlockEntity>> SMART_VENT = BLOCK_ENTITIES.register("smart_vent",
             ModBlockEntities::createSmartVentType);
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DockingPackagerBlockEntity>> DOCKING_PACKAGER = BLOCK_ENTITIES.register("docking_packager",
+            ModBlockEntities::createDockingPackagerType);
+
+    private static BlockEntityType<DockingPackagerBlockEntity> createDockingPackagerType() {
+        return BlockEntityType.Builder.of((pos, state) -> new DockingPackagerBlockEntity(DOCKING_PACKAGER.get(), pos, state), ModBlocks.DOCKING_PACKAGER.get()).build(null);
+    }
+
     private static BlockEntityType<RedstoneRegulatorBlockEntity> createRedstoneRegulatorType() {
         return BlockEntityType.Builder.of((pos, state) -> new RedstoneRegulatorBlockEntity(REDSTONE_REGULATOR.get(), pos, state), ModBlocks.REDSTONE_REGULATOR.get()).build(null);
     }

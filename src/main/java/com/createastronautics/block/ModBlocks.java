@@ -232,6 +232,16 @@ public class ModBlocks {
             () -> new SmartVentBlock(ventProperties()
                     .isRedstoneConductor((state, level, pos) -> false)));
 
+    // Same feel as Create's own packager (metal, see-through frame, not a redstone conductor), which this
+    // is built on - see DockingPackagerBlockEntity.
+    public static final DeferredBlock<DockingPackagerBlock> DOCKING_PACKAGER = BLOCKS.register("docking_packager",
+            () -> new DockingPackagerBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.TERRACOTTA_CYAN)
+                    .sound(SoundType.NETHERITE_BLOCK)
+                    .strength(1.5F, 6.0F)
+                    .noOcclusion()
+                    .isRedstoneConductor((state, level, pos) -> false)));
+
     // Iron's sounds throughout, but unlike iron a titanium door or trapdoor opens by hand - an airlock you
     // need a lever for every time is just a chore.
     public static final BlockSetType TITANIUM_SET = BlockSetType.register(new BlockSetType(CreateAstronautics.MODID + ":titanium",

@@ -4,6 +4,7 @@ import com.createastronautics.CreateAstronautics;
 import com.createastronautics.block.ModBlocks;
 import com.createastronautics.fluid.ModFluids;
 import com.createastronautics.fluid.OxygenBucketItem;
+import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ArmorItem;
@@ -105,6 +106,10 @@ public class ModItems {
 
     public static final DeferredItem<BlockItem> SMART_TITANIUM_VENT = ITEMS.register("smart_titanium_vent",
             () -> new BlockItem(ModBlocks.SMART_TITANIUM_VENT.get(), new Item.Properties()));
+
+    // Create's stock link item: right-click a stock ticker/link to tune it to that network before placing.
+    public static final DeferredItem<LogisticallyLinkedBlockItem> DOCKING_PACKAGER = ITEMS.register("docking_packager",
+            () -> new LogisticallyLinkedBlockItem(ModBlocks.DOCKING_PACKAGER.get(), new Item.Properties()));
 
     public static final DeferredItem<DoubleHighBlockItem> TITANIUM_DOOR = ITEMS.register("titanium_door",
             () -> new DoubleHighBlockItem(ModBlocks.TITANIUM_DOOR.get(), new Item.Properties()));

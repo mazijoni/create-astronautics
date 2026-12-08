@@ -177,6 +177,15 @@ public final class IrisSkyLights {
     }
 
     /**
+     * How many blocks lower than it is a shader pack should take the bottom of the world to be: as good as
+     * infinitely, out in Deep Space, which has no bottom (its worlds reach thousands of blocks below the lowest
+     * block), and not at all anywhere else.
+     */
+    public static float noFloor() {
+        return inDeepSpace() ? 1.0e7F : 0.0F;
+    }
+
+    /**
      * Hands a shader pack the mod's own uniforms, as Iris sets up a program's - called with Iris's
      * {@code UniformHolder}, which is only got at by name, so nothing here needs Iris to build.
      */
@@ -189,6 +198,7 @@ public final class IrisSkyLights {
             uniform1f.invoke(holder, perFrame, ShaderSunPatch.AIR_UNIFORM, (DoubleSupplier) IrisSkyLights::air);
             uniform1f.invoke(holder, perFrame, ShaderSunPatch.NIGHT_TINT_UNIFORM, (DoubleSupplier) IrisSkyLights::nightTint);
             uniform1f.invoke(holder, perFrame, ShaderSunPatch.SUN_SHOWS_UNIFORM, (DoubleSupplier) IrisSkyLights::sunShows);
+            uniform1f.invoke(holder, perFrame, ShaderSunPatch.NO_FLOOR_UNIFORM, (DoubleSupplier) IrisSkyLights::noFloor);
         } catch (Throwable e) {
             if (!uniformsFailed) {
                 uniformsFailed = true;

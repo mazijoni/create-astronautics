@@ -14,6 +14,8 @@ import com.createastronautics.client.sky.RealisticOverworldEffects;
 import com.createastronautics.fluid.ModFluidTypes;
 import com.createastronautics.item.ModItems;
 import com.createastronautics.particle.ModParticleTypes;
+import com.simibubi.create.content.logistics.packager.PackagerRenderer;
+import com.simibubi.create.content.logistics.packager.PackagerVisual;
 import com.simibubi.create.foundation.blockEntity.renderer.SmartBlockEntityRenderer;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.TooltipModifier;
@@ -75,6 +77,8 @@ public class CreateAstronauticsClient {
         event.registerBlockEntityRenderer(ModBlockEntities.SOLID_ROCKET_BOOSTER.get(), SmartBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.OXYGEN_FAN.get(), OxygenFanRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.REDSTONE_REGULATOR.get(), RedstoneRegulatorRenderer::new);
+        // Create's own packager renderer: the box sliding out, plus the hatch/tray when Flywheel is off.
+        event.registerBlockEntityRenderer(ModBlockEntities.DOCKING_PACKAGER.get(), PackagerRenderer::new);
     }
 
     private void addEntityRendererLayers(EntityRenderersEvent.AddLayers event) {
@@ -120,11 +124,18 @@ public class CreateAstronauticsClient {
             // Create's "Hold [Shift] for Summary" item descriptions, read from the *.tooltip.* lang keys.
             addItemDescription(ModItems.TITANIUM_VENT.get());
             addItemDescription(ModItems.SMART_TITANIUM_VENT.get());
+            addItemDescription(ModItems.DOCKING_PACKAGER.get());
             // Registers the Flywheel-backed render path for the spinning shaft/propeller - without this,
             // the block silently renders as a bare casing whenever Flywheel visualization is active, since
             // OxygenFanRenderer (the classic BlockEntityRenderer) intentionally defers to this instead.
             SimpleBlockEntityVisualizer.builder(ModBlockEntities.OXYGEN_FAN.get())
                     .factory(OxygenFanVisual::new)
+                    .apply();
+            // Hatch and tray under Flywheel - same as Create registers for its packager, which still lets
+            // PackagerRenderer draw the box itself.
+            SimpleBlockEntityVisualizer.builder(ModBlockEntities.DOCKING_PACKAGER.get())
+                    .factory(PackagerVisual::new)
+                    .neverSkipVanillaRender()
                     .apply();
         });
     }

@@ -17,8 +17,8 @@
     "respawn_anchor_works": false,
     "bed_works": false,
     "effects": "createastronautics:deep_space",
-    "min_y": 0,
-    "height": 384,
-    "logical_height": 384,
+    "min_y": -2032,
+    "height": 4064,
+    "logical_height": 4064,
     "infiniburn": "#minecraft:infiniburn_end"
 }

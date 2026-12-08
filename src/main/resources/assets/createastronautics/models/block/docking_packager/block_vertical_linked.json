@@ -1,0 +1,6 @@
+{
+  "parent": "createastronautics:block/docking_packager/block_vertical",
+  "textures": {
+    "5": "createastronautics:block/docking_packager/vertical_linked"
+  }
+}

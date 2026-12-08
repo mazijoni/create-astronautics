@@ -19,10 +19,10 @@ import java.util.function.DoubleSupplier;
 /**
  * A world in the solar system Deep Space is: a giant block at a fixed place in it, turning on its tilted
  * axis, with its own dimension for its surface. The Sun is off to one side ({@link #SUN}); the Earth, the Moon
- * and the planets are around it, in their real order outwards, all at Deep Space Y 60,000 (well clear of the
- * bottom of the world). Their sizes are the real ones at one block to the kilometre - {@link #halfSize} is
- * the real radius; the distances are squeezed a long way down (the Sun is 150,000 blocks from the Earth), or
- * the trip would take days.
+ * and the planets are around it, in their real order outwards, all about Deep Space Y 0 (Deep Space has no
+ * bottom to fall out of - see DeepSpaceVoidMixin). Their sizes are the real ones at one block to the kilometre -
+ * {@link #halfSize} is the real radius; the distances are squeezed a long way down (the Sun is 150,000 blocks
+ * from the Earth), or the trip would take days.
  *
  * <p>A world's dimension is its whole surface, unrolled like a map: X is how far round it is (longitude), Z
  * how far north or south (latitude), each block of either worth {@link #surfaceScale} blocks across it - so
@@ -45,16 +45,16 @@ public record CelestialBody(String name, ResourceKey<Level> dimension, Vec3 cent
     private static final double MAX_LATITUDE = Math.PI / 2.0 - 1.0e-4;
 
     /** Where the Sun is - a light in the sky, not somewhere you can go. */
-    public static final Vec3 SUN = new Vec3(0.0, 60000.0, -150000.0);
+    public static final Vec3 SUN = new Vec3(0.0, 0.0, -150000.0);
     public static final double SUN_HALF_SIZE = 8000.0;
 
-    public static final CelestialBody EARTH = new CelestialBody("earth", Level.OVERWORLD, new Vec3(0.0, 60000.0, 0.0), 6371.0, 4.0,
+    public static final CelestialBody EARTH = new CelestialBody("earth", Level.OVERWORLD, new Vec3(0.0, 0.0, 0.0), 6371.0, 4.0,
             () -> Config.SPACE_TRANSITION_HEIGHT.get() - Config.TRANSITION_SAFE_OFFSET.get(), Config.SPACE_TRANSITION_HEIGHT::get,
             Spin.EARTH);
-    public static final CelestialBody MOON = surface("moon", ModDimensions.MOON, new Vec3(28010.0, 63576.0, 10131.0), 1737.0, Spin.MOON);
-    public static final CelestialBody MERCURY = surface("mercury", ModDimensions.MERCURY, new Vec3(33296.0, 60000.0, -102448.0), 2440.0, Spin.MERCURY);
-    public static final CelestialBody VENUS = surface("venus", ModDimensions.VENUS, new Vec3(-37092.0, 60000.0, -48090.0), 6052.0, Spin.VENUS);
-    public static final CelestialBody MARS = surface("mars", ModDimensions.MARS, new Vec3(59166.0, 60000.0, 70811.0), 3390.0, Spin.MARS);
+    public static final CelestialBody MOON = surface("moon", ModDimensions.MOON, new Vec3(28010.0, 3576.0, 10131.0), 1737.0, Spin.MOON);
+    public static final CelestialBody MERCURY = surface("mercury", ModDimensions.MERCURY, new Vec3(33296.0, 0.0, -102448.0), 2440.0, Spin.MERCURY);
+    public static final CelestialBody VENUS = surface("venus", ModDimensions.VENUS, new Vec3(-37092.0, 0.0, -48090.0), 6052.0, Spin.VENUS);
+    public static final CelestialBody MARS = surface("mars", ModDimensions.MARS, new Vec3(59166.0, 0.0, 70811.0), 3390.0, Spin.MARS);
 
     public static final List<CelestialBody> ALL = List.of(EARTH, MOON, MERCURY, VENUS, MARS);
 

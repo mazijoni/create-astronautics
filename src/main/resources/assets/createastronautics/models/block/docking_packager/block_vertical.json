@@ -1,0 +1,8 @@
+{
+  "parent": "create:block/packager/block_vertical",
+  "textures": {
+    "0": "createastronautics:block/docking_packager/frame",
+    "5": "createastronautics:block/docking_packager/vertical_unpowered",
+    "particle": "createastronautics:block/docking_packager/particle"
+  }
+}

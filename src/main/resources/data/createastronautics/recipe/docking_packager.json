@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shapeless",
+    "category": "misc",
+    "ingredients": [
+        {
+            "item": "create:packager"
+        },
+        {
+            "item": "create:stock_link"
+        }
+    ],
+    "result": {
+        "count": 1,
+        "id": "createastronautics:docking_packager"
+    }
+}

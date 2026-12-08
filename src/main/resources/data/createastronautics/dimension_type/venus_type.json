@@ -17,7 +17,7 @@
     "bed_works": true,
     "effects": "createastronautics:venus",
     "min_y": -64,
-    "height": 384,
-    "logical_height": 384,
+    "height": 1072,
+    "logical_height": 1072,
     "infiniburn": "#minecraft:infiniburn_end"
 }

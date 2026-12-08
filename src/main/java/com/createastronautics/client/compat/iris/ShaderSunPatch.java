@@ -38,6 +38,8 @@ public final class ShaderSunPatch {
     public static final String NIGHT_TINT_UNIFORM = "createastronautics_nightTint";
     /** 0 when a world hides the Sun - see IrisSkyLights#sunShows. */
     public static final String SUN_SHOWS_UNIFORM = "createastronautics_sunShows";
+    /** How far the bottom of the world is taken down - see IrisSkyLights#noFloor. */
+    public static final String NO_FLOOR_UNIFORM = "createastronautics_noFloor";
     private static final String AIR = "float " + AIR_UNIFORM;
     private static final String NIGHT_LIGHT = "createastronautics_nightLight";
     // How much of the daytime light in the shade is left without a sky to give it - what the ground throws back -
@@ -78,6 +80,11 @@ public final class ShaderSunPatch {
             // visibleSun *= max(1.0 - isEyeInWater, eBS) * (1.0 - max(blindFactor, darknessFactor)) * (1.0 - rainStrength);
             new Swap(Pattern.compile("(visibleSun\\s*\\*=[^;]*);"),
                     "$1 * " + SUN_SHOWS_UNIFORM + ";", null, "float " + SUN_SHOWS_UNIFORM),
+            // Below the bottom of the world the pack fades the sky, sun, clouds and fog to black - but Deep Space has
+            // no bottom, and its worlds reach far below the lowest block:
+            // sky *= clamp((cameraPosition.y - bedrockLevel + 6.0) / 8.0, 0.0, 1.0);
+            new Swap(Pattern.compile("cameraPosition\\.y\\s*-\\s*bedrockLevel\\b"),
+                    "cameraPosition.y - bedrockLevel + " + NO_FLOOR_UNIFORM, null, "float " + NO_FLOOR_UNIFORM),
             // The light in the shade by day, which is a blue sky's - and without air there isn't one, only what the
             // ground throws back: vec3 ambientDay = vec3(AMBIENT_DR, AMBIENT_DG, AMBIENT_DB) * AMBIENT_DI / 255.0;
             new Swap(Pattern.compile("(vec3\\s+(?:ambientMorning|ambientDay|ambientEvening)\\s*=\\s*)([^;]+);"),
