@@ -1,5 +1,6 @@
 package com.createastronautics.block;
 
+import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.packager.PackagerBlock;
 import com.simibubi.create.content.logistics.packager.PackagerBlockEntity;
 import com.simibubi.create.content.logistics.packagerLink.LogisticallyLinkedBlockItem;
@@ -47,6 +48,12 @@ public class DockingPackagerBlock extends PackagerBlock {
         // Let stock tickers / stock links / other Docking Packagers be tuned to this block's network by
         // clicking it, like a stock link - the packager's own handler would swallow that click.
         if (stack.getItem() instanceof LogisticallyLinkedBlockItem)
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+        // Create's packager swallows the click for any held item, so placing a block against it needs
+        // sneaking. Only an empty hand (take out the held box) and a package (unpack it into the vault) do
+        // anything here - everything else, blocks included, gets used normally. The wrench is let through
+        // by the packager's own handler.
+        if (!stack.isEmpty() && !PackageItem.isPackage(stack))
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

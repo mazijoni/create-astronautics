@@ -117,6 +117,8 @@ public class CreateAstronauticsClient {
             // The gaps between the vents' slats are see-through.
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.TITANIUM_VENT.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.SMART_TITANIUM_VENT.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
+            // Same layer Create gives its own packager - the frame's open sides are cutout texture.
+            ItemBlockRenderTypes.setRenderLayer(ModBlocks.DOCKING_PACKAGER.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
             // The windows are see-through - the door gets the same layer Create gives its own sliding doors
             // (which is also what their renderer draws the sliding panel in), the trapdoor vanilla's.
             ItemBlockRenderTypes.setRenderLayer(ModBlocks.TITANIUM_DOOR.get(), ChunkRenderTypeSet.of(RenderType.cutoutMipped()));
